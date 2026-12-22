@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+data/
+*.sqlite*
+__pycache__/
+node_modules/
+*.log
+.venv/
+
+.git/
+ledger.json

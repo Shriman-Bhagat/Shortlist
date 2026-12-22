@@ -1,0 +1,11 @@
+services:
+  shortlist:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - shortlist_data:/app/data
+volumes:
+  shortlist_data:

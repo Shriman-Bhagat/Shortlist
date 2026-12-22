@@ -1,0 +1,10 @@
+{
+  "minimum": 60000,
+  "hiring": true,
+  "events": true,
+  "jobs": true,
+  "interns": true,
+  "include": "",
+  "exclude": "",
+  "alerts": true
+}

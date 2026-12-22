@@ -1,0 +1,41 @@
+name: Shortlist weekly email
+on:
+  schedule:
+    - cron: '41 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: shortlist-weekly
+jobs:
+  digest:
+    if: vars.ENABLE_WEEKLY == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore delivery ledger
+        uses: actions/cache/restore@v4
+        with:
+          path: ledger.json
+          key: shortlist-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: shortlist-
+      - name: Collect public opportunities
+        run: python weekly.py scan
+        env:
+          BRAVE_SEARCH_KEY: ${{ secrets.BRAVE_SEARCH_KEY }}
+      - name: Deliver only on Monday
+        run: python weekly.py mail
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+      - uses: actions/cache/save@v4
+        with:
+          path: ledger.json
+          key: shortlist-${{ github.run_id }}-${{ github.run_attempt }}
